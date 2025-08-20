@@ -1,48 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:news_app_c15_sun/core/network/api_requests.dart';
-import 'package:news_app_c15_sun/models/article_data.dart';
+import 'package:news_app_c15_sun/modules/home/view_model/home_view_model.dart';
 import 'package:news_app_c15_sun/modules/home/widgets/article_card_item.dart';
+import 'package:provider/provider.dart';
 
-class ArticlesList extends StatefulWidget {
+class ArticlesList extends StatelessWidget {
   final String sourceId;
 
   const ArticlesList({super.key, required this.sourceId});
 
   @override
-  _ArticlesListState createState() => _ArticlesListState();
-}
-
-class _ArticlesListState extends State<ArticlesList> {
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: ApiRequests.getArticles(widget.sourceId),
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Text(snapshot.error.toString());
-        }
-
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(child: CircularProgressIndicator());
-        }
-
-        List<ArticleData> articles = snapshot.data ?? [];
-
+    return Consumer<HomeViewModel>(
+      builder: (context, provider, _) {
         return ListView.separated(
           shrinkWrap: true,
           physics: NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            return ArticleCardItem(articleData: articles[index]);
+            return ArticleCardItem(articleData: provider.articles[index]);
           },
           separatorBuilder: (context, index) => SizedBox(height: 16),
-          itemCount: articles.length,
+          itemCount: provider.articles.length,
         );
       },
     );
+
   }
 }
